@@ -5737,19 +5737,9 @@ class PenilaianController extends Controller
                 || self::isSubordinateForm07006($karyawan, $dokumen['kode_form'] ?? '');
 
             if ($user->isDivisionHead() || in_array($user->role, ['div_head', 'division_head'])) {
-                if ($isKaryawanGol4) {
-                    // Form 07-006-KARYAWAN:
-                    // section_head = Section Head (Penilai 1)
-                    // dept_head = Department Head (Penilai 2)
-                    // div_head = Division Head (Penilai Final)
-                    // Hanya tanda tangan & nilai Division Head yang dihapus/direset!
-                    // Tanda tangan barcode Department Head dan Section Head TETAP UTUH!
-                    $levelsToInvalidate = ['div_head', 'division_head'];
-                } else {
-                    // Pada Form 07-006-SH / 07-006-DH:
-                    // Division Head berada di slot dept_head (Penilai Final)
-                    $levelsToInvalidate = ['dept_head', 'div_head', 'division_head'];
-                }
+                // Hanya tanda tangan & nilai Division Head yang dihapus/direset!
+                // Tanda tangan barcode dan nilai Department Head serta Section Head TETAP UTUH!
+                $levelsToInvalidate = ['div_head', 'division_head'];
 
                 $oldTtds = DB::table('tanda_tangan')->where('dokumen_id', $id)->whereIn('level', $levelsToInvalidate)->get();
                 foreach ($oldTtds as $ttd) {
@@ -5760,11 +5750,7 @@ class PenilaianController extends Controller
                 DB::table('tanda_tangan')->where('dokumen_id', $id)->whereIn('level', $levelsToInvalidate)->delete();
 
                 // Bersihkan nilai downstream Division Head agar saat dibuka kembali, form siap diisi ulang atau klik 'Sama dg Dept Head'
-                if ($isKaryawanGol4) {
-                    DB::table('nilai')->where('dokumen_id', $id)->whereIn('level', ['div_head', 'division_head'])->delete();
-                } else {
-                    DB::table('nilai')->where('dokumen_id', $id)->whereIn('level', ['dept_head', 'div_head', 'division_head'])->delete();
-                }
+                DB::table('nilai')->where('dokumen_id', $id)->whereIn('level', ['div_head', 'division_head'])->delete();
 
                 if ($dokumen['kode_form'] === '07-006-DIV') {
                     $foremanTtd = DB::table('tanda_tangan')->where('dokumen_id', $id)->where('level', 'foreman')->first();
