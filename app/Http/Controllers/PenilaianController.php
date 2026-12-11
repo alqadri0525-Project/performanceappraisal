@@ -7879,10 +7879,10 @@ class PenilaianController extends Controller
                     ($isSectionHeadEmp && isset($ttdByDocAndLevel[$docId]['section_head']))
                 );
                 $deptScores = null;
-                if ($isSectionHeadEmp && $docId && isset($allScoresByDocAndLevel[$docId]['section_head']) && count($allScoresByDocAndLevel[$docId]['section_head']) > 0) {
-                    $deptScores = $allScoresByDocAndLevel[$docId]['section_head'];
-                } elseif ($docId && isset($allScoresByDocAndLevel[$docId]['dept_head']) && count($allScoresByDocAndLevel[$docId]['dept_head']) > 0) {
+                if ($docId && isset($allScoresByDocAndLevel[$docId]['dept_head']) && count($allScoresByDocAndLevel[$docId]['dept_head']) > 0) {
                     $deptScores = $allScoresByDocAndLevel[$docId]['dept_head'];
+                } elseif ($isSectionHeadEmp && $docId && isset($allScoresByDocAndLevel[$docId]['section_head']) && count($allScoresByDocAndLevel[$docId]['section_head']) > 0) {
+                    $deptScores = $allScoresByDocAndLevel[$docId]['section_head'];
                 }
 
                 if ($deptScores && count($deptScores) > 0) {
